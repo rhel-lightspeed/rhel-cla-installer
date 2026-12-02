@@ -29,7 +29,7 @@ fi
 dnf_args=(--allowerasing)
 
 hermeto_repo=$(grep -lm1 hummingbird /etc/yum.repos.d/*.repo 2>/dev/null | head -1 || true)
-if [[ -f /cachi2/cachi2.env && -n "$hermeto_repo" ]]; then
+if [[ -f /prefetch/prefetch.env && -n "$hermeto_repo" ]]; then
     echo "install-toolchain.sh: using Hermeto-prefetched RPMs from $hermeto_repo"
     # The injected hermeto.repo carries every repoid of the build (this
     # toolchain plus the runtime image's RPMs) - pick the hummingbird one.
