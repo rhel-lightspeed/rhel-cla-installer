@@ -243,9 +243,9 @@ hermeto-prefetch: ## Generate a hermeto artifact for testing locally with our ar
 	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) fetch-deps \
 		--source . --output ./.hermeto-out $(HERMETO_PREFETCH_INPUT)
 	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) generate-env \
-		./.hermeto-out -o ./.hermeto-out/cachi2.env --for-output-dir /cachi2/output
+		./.hermeto-out -o ./.hermeto-out/prefetch.env --for-output-dir /prefetch/output
 	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) inject-files \
-		./.hermeto-out --for-output-dir /cachi2/output
+		./.hermeto-out --for-output-dir /prefetch/output
 
 RLP_VERSION = 0.30.1
 RLP_IMAGE ?= rpm-lockfile-prototype:$(RLP_VERSION)
