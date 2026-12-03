@@ -1,5 +1,8 @@
 # {{ ansible_managed }}
+[Unit]
+PartOf=lightspeed-stack.service
+PartOf=rhel-cla-pod.service
+
 [Image]
 Image={{ ls_container_image }}:{{ ls_container_image_tag }}
 AuthFile=/etc/containers/auth.json
-
