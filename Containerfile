@@ -34,7 +34,7 @@ RUN /opt/setup/build-zipapp.py
 # 2026-10-23
 FROM registry.access.redhat.com/ubi10-minimal:10.2-1793863917@sha256:c3fe95ec9f53a3888c47314eb4d08bde09ebde646a428137b445091afe1daf89
 
-ARG VERSION=2.0.0
+ARG VERSION=2.0.1
 
 # Need tar in the final image to perm the extraction of the installer ziapp.
 RUN microdnf install tar -y --nodocs --setopt install_weak_deps=0 && \
