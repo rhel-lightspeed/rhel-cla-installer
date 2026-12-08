@@ -16,7 +16,7 @@
 # Local builds cannot use the image's baked-in repo (its packages.redhat.com
 # URL is unreliable), so a repo pointing at the public Hummingbird pulp
 # content on console.redhat.com is written instead.
-set -euo pipefail
+set -euo pipefail -x
 
 # Exit early for prebuilt-wheel builds that need no toolchain.
 if [[ "${BUILD_FROM_SOURCE:-1}" != "1" ]]; then
