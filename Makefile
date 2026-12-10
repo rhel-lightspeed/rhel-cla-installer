@@ -1,3 +1,12 @@
+# Determine container runtime, preferring Apple Container then Docker on macOS
+OS = $(shell uname)
+CONTAINER_RUNTIMES = podman docker
+ifeq ($(OS), Darwin)
+	CONTAINER_RUNTIMES = container docker podman
+endif
+
+CONTAINER_RUNTIME ?= $(shell type -P $(CONTAINER_RUNTIMES) | head -n 1)
+
 # VERSION defines the project version for the bundle.
 # Update this value when you upgrade the version of your project.
 # To re-generate a bundle for another specific version without changing the standard setup, you can:
@@ -234,29 +243,45 @@ catalog-push: ## Push a catalog image.
 
 # Run Hermeto locally with the same input the Konflux pipeline uses, to
 # validate the prefetch (pip sdists + build deps, the RPM lockfile and the
-# galaxy collections). Requires podman; output lands in .hermeto-out/.
-HERMETO_IMAGE ?= quay.io/konflux-ci/hermeto:0.62.0
+# galaxy collections). Output lands in .hermeto-out/.
+HERMETO_IMAGE ?= quay.io/konflux-ci/hermeto:0.65.1
 HERMETO_PREFETCH_INPUT = '[{"type":"pip","path":".konflux/pip","requirements_files":["requirements-3.12.txt"],"requirements_build_files":["requirements-tools-3.12.txt","requirements-build-3.12.txt","requirements-build-legacy-3.12.txt"]},{"type":"rpm","path":".konflux/rpms"},{"type":"generic","path":".konflux/artifacts"}]'
 .PHONY: hermeto-prefetch
 hermeto-prefetch: ## Generate a hermeto artifact for testing locally with our artifacts
 	rm -rf .hermeto-out
-	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) fetch-deps \
-		--source . --output ./.hermeto-out $(HERMETO_PREFETCH_INPUT)
-	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) generate-env \
-		./.hermeto-out -o ./.hermeto-out/prefetch.env --for-output-dir /prefetch/output
-	podman run --rm -v "$(shell pwd):$(shell pwd):z" -w "$(shell pwd)" $(HERMETO_IMAGE) inject-files \
-		./.hermeto-out --for-output-dir /prefetch/output
+	@$(CONTAINER_RUNTIME) run --rm \
+		-v "$(shell pwd):$(shell pwd):z" \
+		-w "$(shell pwd)" \
+		$(HERMETO_IMAGE) \
+		fetch-deps \
+			--source . \
+			--output ./.hermeto-out $(HERMETO_PREFETCH_INPUT)
 
-RLP_VERSION = 0.30.1
+	@$(CONTAINER_RUNTIME) run --rm \
+		-v "$(shell pwd):$(shell pwd):z" \
+		-w "$(shell pwd)" \
+		$(HERMETO_IMAGE) \
+		generate-env /.hermeto-out \
+			-o ./.hermeto-out/prefetch.env \
+			--for-output-dir /prefetch/output
+
+	@$(CONTAINER_RUNTIME) run --rm \
+		-v "$(shell pwd):$(shell pwd):z" \
+		-w "$(shell pwd)" $(HERMETO_IMAGE) \
+		inject-files \
+			./.hermeto-out \
+			--for-output-dir /prefetch/output
+
+RLP_VERSION = 0.31.0
 RLP_IMAGE ?= rpm-lockfile-prototype:$(RLP_VERSION)
 .PHONY: _rpm-lockfile-prototype-image
-rpm-lockfile-prototype-image: ## Build the containerized rpm-lockfile-prototype (requires podman).
+rpm-lockfile-prototype-image: ## Build the containerized rpm-lockfile-prototype
 	curl -s https://raw.githubusercontent.com/konflux-ci/rpm-lockfile-prototype/refs/tags/v$(RLP_VERSION)/Containerfile | \
-		podman build -t localhost/$(RLP_IMAGE) -
+		$(CONTAINER_RUNTIME) build -t $(RLP_IMAGE) -f -
 
 .PHONY: rpm-lock
-rpm-lock: _rpm-lockfile-prototype-image ## Regenerate .konflux/rpms/rpms.lock.yaml (requires podman and network access).
-	podman run --rm -v "$(shell pwd):/work:z" -w /work $(RLP_IMAGE) .konflux/rpms/rpms.in.yaml --outfile .konflux/rpms/rpms.lock.yaml
+rpm-lock: rpm-lockfile-prototype-image ## Regenerate .konflux/rpms/rpms.lock.yaml
+	$(CONTAINER_RUNTIME) run --rm -v "$(shell pwd):/work:z" -w /work $(RLP_IMAGE) .konflux/rpms/rpms.in.yaml --outfile .konflux/rpms/rpms.lock.yaml
 
 .PHONY: artifacts-lock
 artifacts-lock: ## Regenerate .konflux/artifacts/artifacts.lock.yaml (requires network access to galaxy.ansible.com).
