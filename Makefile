@@ -245,7 +245,7 @@ catalog-push: ## Push a catalog image.
 # validate the prefetch (pip sdists + build deps, the RPM lockfile and the
 # galaxy collections). Output lands in .hermeto-out/.
 HERMETO_IMAGE ?= quay.io/konflux-ci/hermeto:0.65.1
-HERMETO_PREFETCH_INPUT = '[{"type":"pip","path":".konflux/pip","requirements_files":["requirements-3.12.txt"],"requirements_build_files":["requirements-tools-3.12.txt","requirements-build-3.12.txt","requirements-build-legacy-3.12.txt"]},{"type":"rpm","path":".konflux/rpms"},{"type":"generic","path":".konflux/artifacts"}]'
+HERMETO_PREFETCH_INPUT = '[{"type":"pip","path":".konflux/pip","requirements_files":["requirements-3.12.txt"],"requirements_build_files":["requirements-tools-3.12.txt","requirements-build-3.12.txt","requirements-build-legacy-3.12.txt"]},{"type":"rpm","path":".konflux/rpms"}]'
 .PHONY: hermeto-prefetch
 hermeto-prefetch: ## Generate a hermeto artifact for testing locally with our artifacts
 	rm -rf .hermeto-out
