@@ -26,7 +26,6 @@ import tempfile
 
 from functools import partial
 from pathlib import Path
-from typing import IO
 
 from ruamel.yaml import YAML
 
@@ -85,7 +84,7 @@ def download_tarballs(destination: Path) -> list[Path]:
         result = subprocess.run(command)
     except FileNotFoundError:
         sys.exit("ansible-galaxy not found on PATH; install ansible-core")
-        
+
     if result.returncode != 0:
         sys.exit(f"ansible-galaxy exited with {result.returncode}")
 
@@ -122,6 +121,7 @@ def generate_lockfile() -> None:
 
 def main():
     generate_lockfile()
+
 
 if __name__ == "__main__":
     main()
