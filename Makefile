@@ -275,18 +275,23 @@ hermeto-prefetch: ## Generate a hermeto artifact for testing locally with our ar
 RLP_VERSION = 0.31.0
 RLP_IMAGE ?= rpm-lockfile-prototype:$(RLP_VERSION)
 .PHONY: _rpm-lockfile-prototype-image
-rpm-lockfile-prototype-image: ## Build the containerized rpm-lockfile-prototype
-	curl -s https://raw.githubusercontent.com/konflux-ci/rpm-lockfile-prototype/refs/tags/v$(RLP_VERSION)/Containerfile | \
+rpm-lockfile-prototype-image: ## Build the rpm-lockfile-prototype container image
+	@curl -s https://raw.githubusercontent.com/konflux-ci/rpm-lockfile-prototype/refs/tags/v$(RLP_VERSION)/Containerfile | \
 		$(CONTAINER_RUNTIME) build -t $(RLP_IMAGE) -f -
 
 .PHONY: rpm-lock
 rpm-lock: rpm-lockfile-prototype-image ## Regenerate .konflux/rpms/rpms.lock.yaml
-	$(CONTAINER_RUNTIME) run --rm -v "$(shell pwd):/work:z" -w /work $(RLP_IMAGE) .konflux/rpms/rpms.in.yaml --outfile .konflux/rpms/rpms.lock.yaml
+	@$(CONTAINER_RUNTIME) run --rm \
+		-v "$(shell pwd):/work:z" \
+		-w /work \
+		$(RLP_IMAGE) \
+			.konflux/rpms/rpms.in.yaml \
+			--outfile .konflux/rpms/rpms.lock.yaml
 
 .PHONY: artifacts-lock
-artifacts-lock: ## Regenerate .konflux/artifacts/artifacts.lock.yaml (requires network access to galaxy.ansible.com).
-	python3 scripts/artifacts-lock.py
+artifacts-lock: ## Regenerate .konflux/artifacts/artifacts.lock.yaml
+	scripts/artifacts-lock.py
 
 .PHONY: pip-deps
-pip-deps: ## Regenerate the hash-pinned pip requirements in .konflux/pip/ (requires python3.12 and network access).
-	python3 scripts/pip-deps.py
+pip-deps: ## Regenerate the Python requirements in .konflux/pip/
+	scripts/pip-deps.py
