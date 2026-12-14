@@ -108,9 +108,7 @@ def main() -> None:
         compile_requirements(venv_dir / "bin" / "pip-compile", REQUIREMENTS_BUILD_IN, build_file)
 
         print("Compiling legacy PEP 517 build backends...")
-        compile_requirements(
-            venv_dir / "bin" / "pip-compile", REQUIREMENTS_BUILD_LEGACY_IN, build_legacy_file
-        )
+        compile_requirements(venv_dir / "bin" / "pip-compile", REQUIREMENTS_BUILD_LEGACY_IN, build_legacy_file)
 
     for path in sorted(OUTPUT_DIR.glob("*.txt")):
         pkg_count = sum(1 for line in path.read_text().splitlines() if line and line[0].isalpha())
