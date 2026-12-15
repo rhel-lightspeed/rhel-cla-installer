@@ -11,10 +11,13 @@ contentOrigin:
   repos:
     - repoid: public-hummingbird-$basearch-rpms
       baseurl: https://console.redhat.com/api/pulp-content/public-hummingbird/$basearch/
+
     - repoid: public-hummingbird-source-rpms
       baseurl: https://console.redhat.com/api/pulp-content/public-hummingbird/source/
+
     - repoid: ubi-10-for-$basearch-baseos-rpms
       baseurl: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/$basearch/baseos/os
+
     # Source RPMs for the Konflux source-image build.
     - repoid: ubi-10-for-$basearch-baseos-source-rpms
       baseurl: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/$basearch/baseos/source/SRPMS
@@ -42,7 +45,7 @@ installWeakDeps: false
 # builder image does not actually provide and the hermetic toolchain
 # install then fails to resolve dependencies.
 context:
-  image: registry.access.redhat.com/hi/python:3.12-builder@sha256:370dac28b556bdc990f9d04fc8d4ff5896bc5c412e49885f5e788b4c913b75f0
+  image: registry.access.redhat.com/hi/python:3.12-builder@sha256:f269994593af56f943d7d39593a24fb75111052da18046bdfc8c73a9809a428b
 
 arches:
   # Must match the build-platforms configured in .tekton/pipeline-build-multiarch.yaml.
