@@ -1,6 +1,6 @@
 ls_name: lightspeed-stack
 ls_container_image: registry.redhat.io/lightspeed-core/lightspeed-stack-rhel9
-ls_container_image_tag: 0.6.4
+ls_container_image_tag: 0.6.8
 ls_config_dir: /var/lib/containers/lightspeed-stack
 ls_config_files:
   - lightspeed-stack-{{ _ls_major_version }}.yml
