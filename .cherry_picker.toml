@@ -1,0 +1,5 @@
+team = "rhel-lightspeed"
+repo = "rhel-cla-installer"
+check_sha = "f7591c3ea8abb8e6f38fbb3e1ccf2a08a26f0eeb"
+fix_commit_msg = false
+default_branch = "main"
