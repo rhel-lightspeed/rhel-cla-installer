@@ -32,6 +32,7 @@ def install_requirements(venv_python: Path, requirements: str) -> None:
     needed; they are never installed into the virtual environments directly.
     """
     binary_flags = ["--no-binary=:all:"] if BUILD_FROM_SOURCE else ["--only-binary=:all:"]
+    # fmt: off
     subprocess.check_call(
         [
             venv_python, "-m", "pip", "install",
@@ -39,6 +40,7 @@ def install_requirements(venv_python: Path, requirements: str) -> None:
             "-r", requirements,
         ]
     )
+    # fmt: on
 
 
 def main():
